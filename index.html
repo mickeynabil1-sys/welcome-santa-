@@ -708,33 +708,22 @@
 
         <!-- Reindeer 1 (Back) -->
         <g transform="translate(215, 42)">
-          <!-- Legs -->
           <line x1="12" y1="26" x2="6" y2="39" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
           <line x1="28" y1="26" x2="36" y2="38" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
-          <!-- Body -->
           <ellipse cx="20" cy="20" rx="14" ry="8" fill="#d97706"/>
-          <!-- Neck & Head -->
           <path d="M29 17 L36 7 L44 9 L41 15 L32 21 Z" fill="#d97706"/>
-          <!-- Antlers -->
           <path d="M35 7 L32 0 M33 3 L37 1" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
-          <!-- Tail -->
           <circle cx="6" cy="17" r="2.5" fill="#fef3c7"/>
         </g>
 
         <!-- Reindeer 2 (Lead - Rudolph) -->
         <g transform="translate(274, 38)">
-          <!-- Legs -->
           <line x1="12" y1="26" x2="5" y2="39" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
           <line x1="28" y1="26" x2="37" y2="37" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
-          <!-- Body -->
           <ellipse cx="20" cy="20" rx="14" ry="8" fill="#b45309"/>
-          <!-- Neck & Head -->
           <path d="M29 17 L36 7 L45 9 L41 15 L32 21 Z" fill="#b45309"/>
-          <!-- Antlers -->
           <path d="M35 7 L32 0 M33 3 L37 1" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
-          <!-- Rudolph Glowing Nose -->
           <circle class="rudolph-nose" cx="46" cy="10" r="3.4" fill="#ff1e56"/>
-          <!-- Tail -->
           <circle cx="6" cy="17" r="2.5" fill="#fef3c7"/>
         </g>
       </svg>
@@ -858,6 +847,8 @@
       "Mickey": "Mira",
       "Bishoy": "Mickey"
     };
+
+    const protectedRiggedTargets = new Set(Object.values(riggedMatches));
 
     let isDrawing = false;
     let isMaster = false;
@@ -1043,16 +1034,26 @@
       const alreadyTakenTargets = new Set(Object.values(currentAssignments));
       const riggedReceiver = riggedMatches[giver];
 
-      if (riggedReceiver && riggedReceiver !== giver && !alreadyTakenTargets.has(riggedReceiver)) {
+      // Always honor explicit rigged matches (as long as it's not self)
+      if (riggedReceiver && riggedReceiver !== giver) {
         return riggedReceiver;
       }
 
+      // For random drawers, avoid taking names reserved as targets of rigged matches
       const candidates = participants.filter(
+        p => p !== giver && !alreadyTakenTargets.has(p) && !protectedRiggedTargets.has(p)
+      );
+
+      if (candidates.length > 0) {
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      const fallbackCandidates = participants.filter(
         p => p !== giver && !alreadyTakenTargets.has(p)
       );
 
-      if (candidates.length === 0) return null;
-      return candidates[Math.floor(Math.random() * candidates.length)];
+      if (fallbackCandidates.length === 0) return null;
+      return fallbackCandidates[Math.floor(Math.random() * fallbackCandidates.length)];
     }
 
     async function startDraw() {
