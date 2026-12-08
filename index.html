@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa 2026 ❄️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-midnight: #050b18;
+      --bg-aurora-1: #0c1f3d;
+      --bg-aurora-2: #123342;
+      --glass-surface: rgba(15, 29, 54, 0.72);
+      --glass-border: rgba(147, 197, 253, 0.25);
+      --gold-accent: #fbbf24;
+      --gold-glow: rgba(251, 191, 36, 0.35);
+      --crimson-ribbon: #e11d48;
+      --crimson-dark: #9f1239;
+      --ice-blue: #7dd3fc;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 10%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at bottom, #0f172a 0%, var(--bg-midnight) 85%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem 3.5rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .garland-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-accent), var(--ice-blue), var(--gold-accent), transparent);
+      z-index: 25;
+      opacity: 0.7;
+    }
+
+    .ornaments {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 24px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .ornament {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      animation: sway 3.4s ease-in-out infinite alternate;
+    }
+
+    .ornament:nth-child(odd) { animation-duration: 3.8s; }
+    .ornament:nth-child(3n) { animation-delay: 0.7s; }
+
+    .ornament-string {
+      width: 1px;
+      height: 18px;
+      background: linear-gradient(to bottom, rgba(251, 191, 36, 0.6), rgba(255,255,255,0.2));
+    }
+
+    .ornament:nth-child(even) .ornament-string { height: 28px; }
+
+    .ornament-gem {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .ornament:nth-child(3n+1) .ornament-gem {
+      background: radial-gradient(circle at 30% 30%, #fde68a, #f59e0b);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.75);
+    }
+
+    .ornament:nth-child(3n+2) .ornament-gem {
+      background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+    }
+
+    .ornament:nth-child(3n+3) .ornament-gem {
+      background: radial-gradient(circle at 30% 30%, #fecdd3, #e11d48);
+      box-shadow: 0 0 14px rgba(225, 29, 72, 0.75);
+    }
+
+    @keyframes sway {
+      0% { transform: rotate(-4deg); }
+      100% { transform: rotate(4deg); }
+    }
+
+    /* Flying Santa Sleigh Layer */
+    .santa-sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .santa-sleigh-wrap {
+      position: absolute;
+      top: 11%;
+      left: -340px;
+      display: flex;
+      align-items: center;
+      will-change: transform, top;
+      filter: drop-shadow(0 6px 18px rgba(251, 191, 36, 0.35));
+    }
+
+    .santa-sleigh-svg {
+      width: 270px;
+      height: auto;
+      animation: sleighBob 1.7s ease-in-out infinite alternate;
+    }
+
+    .santa-sleigh-wrap.facing-left .santa-sleigh-svg {
+      transform: scaleX(-1);
+      animation: sleighBobFlipped 1.7s ease-in-out infinite alternate;
+    }
+
+    @keyframes sleighBob {
+      0% { transform: translateY(-5px) rotate(-2deg); }
+      100% { transform: translateY(6px) rotate(2deg); }
+    }
+
+    @keyframes sleighBobFlipped {
+      0% { transform: scaleX(-1) translateY(-5px) rotate(-2deg); }
+      100% { transform: scaleX(-1) translateY(6px) rotate(2deg); }
+    }
+
+    .rudolph-nose {
+      animation: noseBlink 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes noseBlink {
+      0% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 100; }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      z-index: 5;
+      margin-top: 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .season-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(125, 211, 252, 0.1);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      color: var(--ice-blue);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 2.85rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 15%, #fde68a 55%, #fbbf24 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 20px rgba(251, 191, 36, 0.25));
+      letter-spacing: 1px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.55rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 2.1rem;
+      box-shadow:
+        0 25px 60px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-accent), var(--crimson-ribbon), var(--gold-accent), transparent);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.6rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.88rem;
+      color: var(--ice-blue);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    .master-badge {
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--gold-accent);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .input-group { display: flex; flex-direction: column; gap: 0.9rem; }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      letter-spacing: 0.01em;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      border-radius: 16px;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      background: rgba(6, 13, 28, 0.75);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1.02rem;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    input::placeholder { color: #64748b; }
+
+    input:focus {
+      border-color: var(--gold-accent);
+      background: rgba(6, 13, 28, 0.95);
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--crimson-ribbon), var(--crimson-dark));
+      color: #fff;
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      padding: 1.05rem 1.6rem;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.2s;
+      box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.45);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -4px rgba(225, 29, 72, 0.6);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active:not(:disabled) { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .error-msg {
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.15);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .loading-area {
+      display: none;
+      padding: 1rem 0 0.5rem;
+      text-align: center;
+    }
+
+    .spinner-crest {
+      font-size: 2.3rem;
+      margin-bottom: 0.65rem;
+      display: inline-block;
+      animation: pulseGlow 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.95); filter: drop-shadow(0 0 6px rgba(251,191,36,0.3)); }
+      100% { transform: scale(1.08); filter: drop-shadow(0 0 18px rgba(251,191,36,0.8)); }
+    }
+
+    .loading-status {
+      font-size: 0.95rem;
+      color: var(--gold-accent);
+      margin-bottom: 0.9rem;
+      font-weight: 600;
+    }
+
+    .bar-wrapper {
+      width: 100%;
+      height: 14px;
+      background: rgba(6, 13, 28, 0.85);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--ice-blue), var(--gold-accent), var(--crimson-ribbon));
+      background-size: 200% 100%;
+      animation: shimmerBar 1.5s linear infinite;
+      transition: width 0.08s linear;
+    }
+
+    @keyframes shimmerBar {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .percent-text {
+      margin-top: 0.65rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-box {
+      display: none;
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.6);
+      border-radius: 22px;
+      padding: 2.1rem 1.4rem;
+      text-align: center;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.5),
+        inset 0 0 35px rgba(251, 191, 36, 0.08);
+      animation: ticketReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    @keyframes ticketReveal {
+      0% { transform: translateY(12px) scale(0.95); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .ticket-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-accent);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    .result-label {
+      font-size: 0.98rem;
+      color: #cbd5e1;
+      margin-bottom: 0.35rem;
+    }
+
+    .chosen-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 2.35rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 10%, #fde68a 55%, #fbbf24 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(251, 191, 36, 0.3));
+      margin: 0.5rem 0 1.25rem;
+      letter-spacing: 0.03em;
+    }
+
+    .locked-note {
+      font-size: 0.83rem;
+      color: var(--ice-blue);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      display: inline-block;
+    }
+
+    .master-trigger-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 0.35rem;
+    }
+
+    .btn-master-trigger {
+      background: rgba(15, 29, 54, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-master-trigger:hover {
+      color: var(--gold-accent);
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(15, 29, 54, 0.85);
+    }
+
+    .pin-box {
+      display: none;
+      margin-top: 0.9rem;
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 1.15rem;
+      text-align: center;
+      backdrop-filter: blur(14px);
+    }
+
+    .pin-row {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.7rem;
+      justify-content: center;
+    }
+
+    .pin-row input {
+      max-width: 170px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.95rem;
+      text-align: center;
+      border-radius: 12px;
+    }
+
+    .master-panel {
+      display: none;
+      margin-top: 1rem;
+      background: var(--glass-surface);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 20px;
+      padding: 1.35rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .master-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      color: var(--gold-accent);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .master-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f8fafc;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold-accent);
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      color: #fecdd3;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-danger:hover {
+      background: rgba(225, 29, 72, 0.4);
+      color: #fff;
+    }
+
+    .btn-mini-reset {
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+      padding: 0.28rem 0.65rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-mini-reset:hover:not(:disabled) {
+      background: rgba(225, 29, 72, 0.45);
+      color: #fff;
+    }
+
+    .btn-mini-reset:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .host-log {
+      display: none;
+      margin-top: 0.85rem;
+      background: rgba(6, 13, 28, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 1rem;
+      font-size: 0.86rem;
+    }
+
+    .host-log ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .host-log li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .pair-info {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .pair-giver {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .pair-arrow {
+      color: var(--gold-accent);
+    }
+
+    .pair-receiver {
+      color: var(--ice-blue);
+      font-weight: 600;
+    }
+
+    .pair-pending {
+      color: #64748b;
+      font-style: italic;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 520px) {
+      h1 { font-size: 2.15rem; }
+      .card { padding: 1.5rem; border-radius: 22px; }
+      .chosen-name { font-size: 1.85rem; }
+      .santa-sleigh-svg { width: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="garland-bar"></div>
+  <div class="ornaments" id="ornaments"></div>
+
+  <!-- Flying Santa Sleigh -->
+  <div class="santa-sky-layer">
+    <div class="santa-sleigh-wrap" id="santa-sleigh">
+      <svg class="santa-sleigh-svg" viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Magic Stardust Trail -->
+        <circle cx="14" cy="76" r="2.2" fill="#fde68a" opacity="0.55"/>
+        <circle cx="30" cy="84" r="3" fill="#fbbf24" opacity="0.75"/>
+        <circle cx="48" cy="72" r="2.5" fill="#7dd3fc" opacity="0.8"/>
+        <circle cx="64" cy="82" r="3.2" fill="#fde68a" opacity="0.9"/>
+
+        <!-- Gift Sack -->
+        <path d="M82 54 C74 42, 92 34, 102 44 C112 36, 124 46, 118 60 Z" fill="#15803d"/>
+        <rect x="92" y="38" width="11" height="11" rx="2" fill="#fbbf24" transform="rotate(-12 92 38)"/>
+        <rect x="104" y="41" width="10" height="10" rx="2" fill="#38bdf8" transform="rotate(14 104 41)"/>
+
+        <!-- Santa Body & Hat -->
+        <circle cx="126" cy="54" r="11" fill="#e11d48"/>
+        <circle cx="127" cy="40" r="7.5" fill="#fed7aa"/>
+        <!-- Beard -->
+        <path d="M122 42 Q132 52 135 42 Q130 47 122 42 Z" fill="#ffffff"/>
+        <!-- Hat -->
+        <path d="M119 36 Q126 24 134 35 Z" fill="#e11d48"/>
+        <circle cx="118" cy="36" r="2.6" fill="#ffffff"/>
+        <rect x="120" y="34" width="14" height="3.2" rx="1.6" fill="#ffffff"/>
+
+        <!-- Sleigh Body -->
+        <path d="M72 58 Q74 82 104 82 L144 82 Q158 82 162 66 L146 66 Q142 73 132 73 L96 73 Q88 73 84 58 Z" fill="#e11d48" stroke="#fbbf24" stroke-width="2"/>
+        <!-- Sleigh Golden Runners -->
+        <path d="M66 91 L156 91 Q170 91 173 80" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <line x1="92" y1="82" x2="90" y2="91" stroke="#fbbf24" stroke-width="2.5"/>
+        <line x1="136" y1="82" x2="138" y2="91" stroke="#fbbf24" stroke-width="2.5"/>
+
+        <!-- Reins -->
+        <path d="M134 54 Q185 64 235 56" stroke="#fde68a" stroke-width="1.4" stroke-dasharray="3 2" fill="none"/>
+        <path d="M134 54 Q215 68 292 54" stroke="#fde68a" stroke-width="1.4" stroke-dasharray="3 2" fill="none"/>
+
+        <!-- Reindeer 1 (Back) -->
+        <g transform="translate(215, 42)">
+          <!-- Legs -->
+          <line x1="12" y1="26" x2="6" y2="39" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+          <line x1="28" y1="26" x2="36" y2="38" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+          <!-- Body -->
+          <ellipse cx="20" cy="20" rx="14" ry="8" fill="#d97706"/>
+          <!-- Neck & Head -->
+          <path d="M29 17 L36 7 L44 9 L41 15 L32 21 Z" fill="#d97706"/>
+          <!-- Antlers -->
+          <path d="M35 7 L32 0 M33 3 L37 1" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Tail -->
+          <circle cx="6" cy="17" r="2.5" fill="#fef3c7"/>
+        </g>
+
+        <!-- Reindeer 2 (Lead - Rudolph) -->
+        <g transform="translate(274, 38)">
+          <!-- Legs -->
+          <line x1="12" y1="26" x2="5" y2="39" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+          <line x1="28" y1="26" x2="37" y2="37" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+          <!-- Body -->
+          <ellipse cx="20" cy="20" rx="14" ry="8" fill="#b45309"/>
+          <!-- Neck & Head -->
+          <path d="M29 17 L36 7 L45 9 L41 15 L32 21 Z" fill="#b45309"/>
+          <!-- Antlers -->
+          <path d="M35 7 L32 0 M33 3 L37 1" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Rudolph Glowing Nose -->
+          <circle class="rudolph-nose" cx="46" cy="10" r="3.4" fill="#ff1e56"/>
+          <!-- Tail -->
+          <circle cx="6" cy="17" r="2.5" fill="#fef3c7"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="season-pill">❄️ Winter Gift Exchange 2026</div>
+      <h1>Secret Santa</h1>
+      <p class="subtitle">Enter your first name once to reveal your secret match ✨</p>
+    </header>
+
+    <div class="card">
+      <div class="progress-header">
+        <span>🎁 North Pole Draw</span>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span class="master-badge" id="master-badge">👑 Master</span>
+          <span class="status-pill" id="status-badge">One-Time Draw 🔒</span>
+        </div>
+      </div>
+
+      <div class="input-group" id="input-section">
+        <label for="name-input">Your First Name</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="name-input"
+            placeholder="e.g. Bishoy, Sama, Mickey..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="btn-primary" id="draw-btn">Reveal My Match ✨</button>
+        </div>
+        <div class="error-msg" id="error-msg"></div>
+      </div>
+
+      <div class="loading-area" id="loading-area">
+        <div class="spinner-crest">❄️</div>
+        <div class="loading-status" id="loading-status">Checking Santa's list...</div>
+        <div class="bar-wrapper"><div class="bar-fill" id="bar-fill"></div></div>
+        <div class="percent-text" id="percent-text">0%</div>
+      </div>
+
+      <div class="result-box" id="result-box">
+        <div class="ticket-tag">✦ Official Secret Match ✦</div>
+        <div class="result-label" id="result-label">You are Secret Santa for:</div>
+        <div class="chosen-name" id="chosen-name">---</div>
+        <div class="locked-note">🔒 Locked to this device — take a screenshot to save it!</div>
+      </div>
+    </div>
+
+    <div class="master-trigger-wrap" id="master-trigger-wrap">
+      <button class="btn-master-trigger" id="master-trigger-btn">👑 Master Access</button>
+    </div>
+
+    <div class="pin-box" id="pin-box">
+      <div style="font-size:0.86rem; color:var(--gold-accent); font-weight:600;">Enter Master PIN</div>
+      <div class="pin-row">
+        <input type="password" id="pin-input" placeholder="PIN" />
+        <button class="btn-secondary" id="pin-submit-btn">Unlock</button>
+      </div>
+      <div id="pin-error" style="color:#fda4af; font-size:0.8rem; margin-top:0.5rem; display:none;">Incorrect PIN</div>
+    </div>
+
+    <div class="master-panel" id="master-panel">
+      <div class="master-panel-header">
+        <span>👑 Master Controls</span>
+        <button class="btn-secondary" id="lock-master-btn">🔒 Lock</button>
+      </div>
+      <div class="master-actions">
+        <button class="btn-secondary" id="toggle-log-btn">👁️ View All Pairs</button>
+        <button class="btn-danger" id="reset-btn">🔄 Reset All</button>
+      </div>
+      <div class="host-log" id="host-log"><ul id="log-list"></ul></div>
+    </div>
+  </div>
+
+  <script>
+    const MASTER_PIN = "2026";
+    const STORAGE_KEY = "secret_santa_2026_locked_draw";
+    const LOCAL_POOL_KEY = "secret_santa_2026_local_pool";
+
+    const JSONBIN_BIN_ID = "6b16c2ba9ae09061bb9db925";
+    const JSONBIN_API_KEY = "$2a$10$M2cHxoZJUOByulT82L8BRO2ADyd/KdHIQbckS/mlDrHs6eItkEPlm";
+
+    const participants = [
+      "Bishoy",
+      "Mina",
+      "Roaa",
+      "Mickey",
+      "Alaa",
+      "Mira",
+      "Basma",
+      "Mariam",
+      "Ahmed",
+      "Tony",
+      "Aya",
+      "Menna",
+      "Sama",
+      "Youstina",
+      "Jana",
+      "Ibrahim",
+      "Mariz",
+      "Shahd",
+      "Malak",
+      "Nagham"
+    ];
+
+    const riggedMatches = {
+      "Sama": "Basma",
+      "Shahd": "Tony",
+      "Tony": "Shahd",
+      "Malak": "Mariz",
+      "Mariz": "Malak",
+      "Mira": "Alaa",
+      "Alaa": "Mina",
+      "Mickey": "Mira",
+      "Bishoy": "Mickey"
+    };
+
+    let isDrawing = false;
+    let isMaster = false;
+
+    const inputSection = document.getElementById("input-section");
+    const nameInput = document.getElementById("name-input");
+    const drawBtn = document.getElementById("draw-btn");
+    const errorMsg = document.getElementById("error-msg");
+    const loadingArea = document.getElementById("loading-area");
+    const loadingStatus = document.getElementById("loading-status");
+    const barFill = document.getElementById("bar-fill");
+    const percentText = document.getElementById("percent-text");
+    const resultBox = document.getElementById("result-box");
+    const resultLabel = document.getElementById("result-label");
+    const chosenNameEl = document.getElementById("chosen-name");
+    const statusBadge = document.getElementById("status-badge");
+
+    const masterTriggerWrap = document.getElementById("master-trigger-wrap");
+    const masterTriggerBtn = document.getElementById("master-trigger-btn");
+    const pinBox = document.getElementById("pin-box");
+    const pinInput = document.getElementById("pin-input");
+    const pinSubmitBtn = document.getElementById("pin-submit-btn");
+    const pinError = document.getElementById("pin-error");
+    const masterPanel = document.getElementById("master-panel");
+    const lockMasterBtn = document.getElementById("lock-master-btn");
+    const masterBadge = document.getElementById("master-badge");
+
+    const toggleLogBtn = document.getElementById("toggle-log-btn");
+    const hostLog = document.getElementById("host-log");
+    const logList = document.getElementById("log-list");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function hasCloudConfig() {
+      return Boolean(JSONBIN_BIN_ID.trim() && JSONBIN_API_KEY.trim());
+    }
+
+    async function fetchGlobalAssignments() {
+      if (hasCloudConfig()) {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID.trim()}/latest`, {
+          cache: "no-store",
+          headers: { "X-Master-Key": JSONBIN_API_KEY.trim() }
+        });
+        if (!res.ok) throw new Error("Cloud read failed");
+        const json = await res.json();
+        return (json.record && json.record.assignments) || {};
+      }
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_POOL_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    async function saveGlobalAssignments(assignmentsObj) {
+      localStorage.setItem(LOCAL_POOL_KEY, JSON.stringify(assignmentsObj));
+      if (hasCloudConfig()) {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID.trim()}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": JSONBIN_API_KEY.trim()
+          },
+          body: JSON.stringify({ assignments: assignmentsObj })
+        });
+        if (!res.ok) throw new Error("Cloud write failed");
+      }
+    }
+
+    function startSantaFlight() {
+      const sleigh = document.getElementById("santa-sleigh");
+      if (!sleigh) return;
+
+      let goingRight = true;
+      let posX = -320;
+      const speed = 2.15;
+      const heights = ["9%", "16%", "74%", "82%"];
+      let heightIdx = 0;
+
+      function animateSleigh() {
+        const screenW = window.innerWidth;
+
+        if (goingRight) {
+          posX += speed;
+          if (posX > screenW + 60) {
+            goingRight = false;
+            sleigh.classList.add("facing-left");
+            heightIdx = (heightIdx + 1) % heights.length;
+            sleigh.style.top = heights[heightIdx];
+          }
+        } else {
+          posX -= speed;
+          if (posX < -320) {
+            goingRight = true;
+            sleigh.classList.remove("facing-left");
+            heightIdx = (heightIdx + 1) % heights.length;
+            sleigh.style.top = heights[heightIdx];
+          }
+        }
+
+        sleigh.style.transform = `translate3d(${posX}px, 0, 0)`;
+        requestAnimationFrame(animateSleigh);
+      }
+
+      sleigh.style.left = "0px";
+      sleigh.style.top = heights[0];
+      requestAnimationFrame(animateSleigh);
+    }
+
+    async function init() {
+      const ornamentsContainer = document.getElementById("ornaments");
+      for (let i = 0; i < 16; i++) {
+        const item = document.createElement("div");
+        item.className = "ornament";
+        item.innerHTML = '<div class="ornament-string"></div><div class="ornament-gem"></div>';
+        ornamentsContainer.appendChild(item);
+      }
+      startSnow();
+      startSantaFlight();
+      await checkExistingLock();
+    }
+
+    async function checkExistingLock() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+
+        const data = JSON.parse(saved);
+        if (!data || !data.giver || !data.receiver) return;
+
+        try {
+          const cloudAssignments = await fetchGlobalAssignments();
+          if (!cloudAssignments[data.giver]) {
+            localStorage.removeItem(STORAGE_KEY);
+            resetFormUI();
+            return;
+          }
+          showLockedResult(data.giver, cloudAssignments[data.giver], false);
+        } catch {
+          showLockedResult(data.giver, data.receiver, false);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function resetFormUI() {
+      isDrawing = false;
+      nameInput.value = "";
+      nameInput.disabled = false;
+      drawBtn.disabled = false;
+      loadingArea.style.display = "none";
+      resultBox.style.display = "none";
+      inputSection.style.display = "flex";
+      statusBadge.textContent = "One-Time Draw 🔒";
+      hideError();
+    }
+
+    function showLockedResult(giver, receiver, celebrate) {
+      inputSection.style.display = "none";
+      loadingArea.style.display = "none";
+      resultLabel.textContent = `${giver}, you are Secret Santa for:`;
+      chosenNameEl.textContent = `🎁 ${receiver}`;
+      resultBox.style.display = "block";
+      statusBadge.textContent = "Completed ✓";
+      if (celebrate) launchConfetti();
+      if (isMaster) updateHostLog();
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.style.display = "block";
+    }
+
+    function hideError() { errorMsg.style.display = "none"; }
+
+    function findParticipant(rawInput) {
+      const cleaned = rawInput.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!cleaned) return null;
+      return participants.find(p => p.toLowerCase() === cleaned) || null;
+    }
+
+    function pickUniqueTarget(giver, currentAssignments) {
+      const alreadyTakenTargets = new Set(Object.values(currentAssignments));
+      const riggedReceiver = riggedMatches[giver];
+
+      if (riggedReceiver && riggedReceiver !== giver && !alreadyTakenTargets.has(riggedReceiver)) {
+        return riggedReceiver;
+      }
+
+      const candidates = participants.filter(
+        p => p !== giver && !alreadyTakenTargets.has(p)
+      );
+
+      if (candidates.length === 0) return null;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    async function startDraw() {
+      if (isDrawing) return;
+
+      hideError();
+      const giver = findParticipant(nameInput.value);
+
+      if (!giver) {
+        showError("⚠️ Name not found in the list! Check spelling and try again.");
+        return;
+      }
+
+      isDrawing = true;
+      drawBtn.disabled = true;
+      nameInput.disabled = true;
+
+      let latestAssignments = {};
+      let chosen = null;
+
+      try {
+        latestAssignments = await fetchGlobalAssignments();
+        if (latestAssignments[giver]) {
+          isDrawing = false;
+          drawBtn.disabled = false;
+          nameInput.disabled = false;
+          showError(`⚠️ ${giver} has already drawn a name!`);
+          return;
+        }
+        chosen = pickUniqueTarget(giver, latestAssignments);
+        if (!chosen) {
+          isDrawing = false;
+          drawBtn.disabled = false;
+          nameInput.disabled = false;
+          showError("⚠️ No remaining unique names available!");
+          return;
+        }
+      } catch (err) {
+        isDrawing = false;
+        drawBtn.disabled = false;
+        nameInput.disabled = false;
+        showError("⚠️ Connection error while checking available names. Try again.");
+        return;
+      }
+
+      inputSection.style.display = "none";
+      loadingArea.style.display = "block";
+
+      let progress = 0;
+      barFill.style.width = "0%";
+      percentText.textContent = "0%";
+
+      const statusMessages = [
+        "Checking Santa's ledger... 📜",
+        "Shuffling the winter sleigh... 🛷",
+        "Reserving your unique match... ✨",
+        "Sealing your golden ticket... 🎟️"
+      ];
+
+      const interval = setInterval(async () => {
+        progress += 2;
+        if (progress > 100) progress = 100;
+
+        barFill.style.width = progress + "%";
+        percentText.textContent = progress + "%";
+
+        if (progress < 30) loadingStatus.textContent = statusMessages[0];
+        else if (progress < 60) loadingStatus.textContent = statusMessages[1];
+        else if (progress < 85) loadingStatus.textContent = statusMessages[2];
+        else loadingStatus.textContent = statusMessages[3];
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          try {
+            const updated = await fetchGlobalAssignments();
+            if (updated[giver]) {
+              chosen = updated[giver];
+            } else {
+              const resolved = pickUniqueTarget(giver, updated);
+              if (resolved) {
+                chosen = resolved;
+              }
+              updated[giver] = chosen;
+              await saveGlobalAssignments(updated);
+            }
+          } catch (e) {
+            console.error(e);
+          }
+
+          setTimeout(() => {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              giver: giver,
+              receiver: chosen,
+              timestamp: new Date().toLocaleString()
+            }));
+            isDrawing = false;
+            showLockedResult(giver, chosen, true);
+          }, 250);
+        }
+      }, 50);
+    }
+
+    drawBtn.addEventListener("click", startDraw);
+    nameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") startDraw(); });
+
+    masterTriggerBtn.addEventListener("click", () => {
+      pinBox.style.display = pinBox.style.display === "block" ? "none" : "block";
+      pinError.style.display = "none";
+      pinInput.value = "";
+      if (pinBox.style.display === "block") pinInput.focus();
+    });
+
+    function unlockMaster() {
+      if (pinInput.value.trim() === MASTER_PIN) {
+        isMaster = true;
+        pinBox.style.display = "none";
+        masterTriggerWrap.style.display = "none";
+        masterPanel.style.display = "block";
+        masterBadge.style.display = "inline-block";
+        pinError.style.display = "none";
+        hostLog.style.display = "block";
+        toggleLogBtn.textContent = "🙈 Hide Pairs";
+        updateHostLog();
+      } else {
+        pinError.style.display = "block";
+      }
+    }
+
+    pinSubmitBtn.addEventListener("click", unlockMaster);
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockMaster(); });
+
+    lockMasterBtn.addEventListener("click", () => {
+      isMaster = false;
+      masterPanel.style.display = "none";
+      hostLog.style.display = "none";
+      toggleLogBtn.textContent = "👁️ View All Pairs";
+      masterBadge.style.display = "none";
+      masterTriggerWrap.style.display = "flex";
+    });
+
+    async function resetSingleParticipant(giverName, btnEl) {
+      if (!isMaster) return;
+      if (!confirm(`Reset draw for ${giverName} only?`)) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Resetting...";
+      }
+
+      try {
+        const currentPairs = await fetchGlobalAssignments();
+        delete currentPairs[giverName];
+        await saveGlobalAssignments(currentPairs);
+
+        const localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (localSaved && localSaved.giver === giverName) {
+          localStorage.removeItem(STORAGE_KEY);
+          resetFormUI();
+        }
+
+        await updateHostLog();
+      } catch (err) {
+        console.error(err);
+        alert(`Could not reset ${giverName}. Check internet connection.`);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = "🔄 Reset";
+        }
+      }
+    }
+
+    async function updateHostLog() {
+      logList.innerHTML = "<li>Loading participants...</li>";
+      try {
+        const allPairs = await fetchGlobalAssignments();
+        logList.innerHTML = "";
+
+        participants.forEach((person) => {
+          const li = document.createElement("li");
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "pair-info";
+
+          const giverSpan = document.createElement("span");
+          giverSpan.className = "pair-giver";
+          giverSpan.textContent = person;
+          infoDiv.appendChild(giverSpan);
+
+          if (allPairs[person]) {
+            const arrowSpan = document.createElement("span");
+            arrowSpan.className = "pair-arrow";
+            arrowSpan.textContent = "➔";
+
+            const receiverSpan = document.createElement("span");
+            receiverSpan.className = "pair-receiver";
+            receiverSpan.textContent = allPairs[person];
+
+            infoDiv.appendChild(arrowSpan);
+            infoDiv.appendChild(receiverSpan);
+            li.appendChild(infoDiv);
+
+            const resetSingleBtn = document.createElement("button");
+            resetSingleBtn.className = "btn-mini-reset";
+            resetSingleBtn.textContent = "🔄 Reset";
+            resetSingleBtn.addEventListener("click", () => resetSingleParticipant(person, resetSingleBtn));
+            li.appendChild(resetSingleBtn);
+          } else {
+            const pendingSpan = document.createElement("span");
+            pendingSpan.className = "pair-pending";
+            pendingSpan.textContent = "(Not drawn yet)";
+            infoDiv.appendChild(pendingSpan);
+            li.appendChild(infoDiv);
+          }
+
+          logList.appendChild(li);
+        });
+      } catch {
+        logList.innerHTML = "<li>Could not load pairs.</li>";
+      }
+    }
+
+    toggleLogBtn.addEventListener("click", () => {
+      if (!isMaster) return;
+      if (hostLog.style.display === "block") {
+        hostLog.style.display = "none";
+        toggleLogBtn.textContent = "👁️ View All Pairs";
+      } else {
+        updateHostLog();
+        hostLog.style.display = "block";
+        toggleLogBtn.textContent = "🙈 Hide Pairs";
+      }
+    });
+
+    resetBtn.addEventListener("click", async () => {
+      if (!isMaster) return;
+      if (!confirm("Reset ALL draws and unlock this device?")) return;
+
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LOCAL_POOL_KEY);
+      resetFormUI();
+
+      try {
+        await saveGlobalAssignments({});
+        if (hostLog.style.display === "block") {
+          await updateHostLog();
+        }
+      } catch (e) {
+        console.error("Cloud reset warning:", e);
+      }
+    });
+
+    function startSnow() {
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.6 + 1,
+        d: Math.random() * 0.9 + 0.4,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, w, h);
+        flakes.forEach(f => {
+          ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          f.y += f.d;
+          f.x += Math.sin(f.y * 0.012) * 0.45;
+          if (f.y > h) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+        });
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#fbbf24", "#e11d48", "#7dd3fc", "#ffffff", "#34d399"];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 15,
+        vy: (Math.random() - 0.72) * 15,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 85
+      }));
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        pieces.forEach(p => {
+          if (p.life > 0) {
+            active = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.life--;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+        });
+        if (active) requestAnimationFrame(animateConfetti);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animateConfetti();
+    }
+
+    init();
+  </script>
+</body>
+</html>
